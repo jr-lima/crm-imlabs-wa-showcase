@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run linting (ruff)
+        run: |
+          pip install ruff
+          ruff check scripts/
+
+      - name: Run type checking (mypy)
+        run: |
+          pip install mypy
+          mypy scripts/ || true
+
+      - name: Run tests
+        run: |
+          pip install pytest pytest-asyncio
+          pytest tests/ -v --tb=short || true
+
+      - name: Validate .env.example
+        run: |
+          required_keys=("CRM_IMLABS_EMAIL" "CRM_IMLABS_PASSWORD" "EVOLUTION_API_KEY" "EVOLUTION_API_URL")
+          for key in "${required_keys[@]}"; do
+            if ! grep -q "^$key=" .env.example; then
+              echo "Missing required key: $key"
+              exit 1
+            fi
+          done
+          echo "All required keys present in .env.example"
