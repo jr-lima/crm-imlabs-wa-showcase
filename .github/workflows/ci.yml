@@ -35,7 +35,7 @@ jobs:
       - name: Run tests
         run: |
           pip install pytest pytest-asyncio
-          pytest tests/ -v --tb=short || true
+          pytest tests/ -v --tb=short
 
       - name: Validate .env.example
         run: |
